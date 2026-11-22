@@ -21,7 +21,13 @@ hms() {
         echo "hms: HM_TARGET が未設定" >&2
         return 1
     fi
-    home-manager switch -b backup --flake "${XDG_CONFIG_HOME:-$HOME/.config}/home-manager#$HM_TARGET" "$@"
+
+    local flake="${XDG_CONFIG_HOME:-$HOME/.config}/home-manager#$HM_TARGET"
+
+    home-manager switch -b backup --flake "$flake" "$@" || return 1
+
+    # ニュースを既読にして自動終了
+    PAGER=true home-manager news --flake "$flake"
 }
 
 # リモートと同期し、flake.lock を更新・適用・コミット・push する
